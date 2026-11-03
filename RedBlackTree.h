@@ -1,0 +1,60 @@
+#ifndef REDBLACKTREE_H
+#define REDBLACKTREE_H
+
+#define COLOR_RED 0
+#define COLOR_BLACK 1
+
+#include <string>
+using namespace std;
+
+struct RBTNode {
+    int color = COLOR_RED;
+    int value;
+    RBTNode* left = nullptr;  // pointer to left child
+    RBTNode* right = nullptr; // pointer to right child
+    RBTNode* parent = nullptr;
+};
+
+
+class RedBlackTree {
+public:
+    RedBlackTree();
+
+    void Insert(int value);
+    bool Contains(int value) const;
+    int GetMin() const;
+    int GetMax() const;
+    unsigned long long int Size() const;
+
+    string ToInfixString() const {
+        return ToInfixString(root);
+    }
+
+    string ToPrefixString() const {
+        return ToPrefixString(root);
+    }
+
+    string ToPostfixString() const {
+        return ToPostfixString(root);
+    }
+
+private:
+    unsigned long long int numItems = 0;
+    RBTNode* root = nullptr;
+
+    string ToInfixString(RBTNode* n) const;
+    string ToPrefixString(RBTNode* n) const;
+    string ToPostfixString(RBTNode* n) const;
+};
+
+
+
+
+
+
+
+
+
+
+
+#endif
