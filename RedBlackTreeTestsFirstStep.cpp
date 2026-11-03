@@ -38,9 +38,16 @@ void TestInsertFirstNode(){
 }
 
 
+void TestSize(){
+	cout << "Testing Size..." << endl;
+	RedBlackTree rbt = RedBlackTree();
+	assert(rbt.Size() == 0);
+}
+
 int main(){	
 	TestSimpleConstructor();
 	TestInsertFirstNode();
+	TestSize();
 
 	cout << "ALL TESTS PASSED!!" << endl;
 	return 0;

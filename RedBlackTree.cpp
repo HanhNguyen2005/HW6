@@ -1,4 +1,5 @@
 #include "RedBlackTree.h"
+#include <stdexcept>
 
 RedBlackTree::RedBlackTree(){
 }
@@ -64,7 +65,13 @@ void RedBlackTree::Insert(int value) {
     if (root == nullptr) {
         root = new RBTNode;
         root->value = value;
-        root->color = COLOR_BLACK;   // make the root black
+        root->color = COLOR_BLACK;       // to make the root black
         numItems++;
+    } else if (value == root->value){    // to throw exception when there's duplicate value
+        throw invalid_argument("This value is already present in the tree!");
     }
+}
+
+unsigned long long int RedBlackTree::Size() const {
+    return numItems;
 }
