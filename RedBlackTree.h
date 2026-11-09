@@ -7,8 +7,9 @@
 #include <string>
 using namespace std;
 
+// Reference: video lecture 6_rbt_insert @ 25:20
 struct RBTNode {
-    int color = COLOR_RED;
+    unsigned short int color = COLOR_RED;
     int value;
     RBTNode* left = nullptr;  // pointer to left child
     RBTNode* right = nullptr; // pointer to right child
@@ -18,7 +19,9 @@ struct RBTNode {
 
 class RedBlackTree {
 public:
+    RedBlackTree(int value);
     RedBlackTree();
+    RedBlackTree(const RedBlackTree& other);
 
     void Insert(int value);
     bool Contains(int value) const;
@@ -29,11 +32,9 @@ public:
     string ToInfixString() const {
         return ToInfixString(root);
     }
-
     string ToPrefixString() const {
         return ToPrefixString(root);
     }
-
     string ToPostfixString() const {
         return ToPostfixString(root);
     }
@@ -41,20 +42,14 @@ public:
 private:
     unsigned long long int numItems = 0;
     RBTNode* root = nullptr;
+    RBTNode* CopyNodes(const RBTNode* original, RBTNode* parent);
 
     string ToInfixString(RBTNode* n) const;
     string ToPrefixString(RBTNode* n) const;
     string ToPostfixString(RBTNode* n) const;
+
+    void RotateLeft(RBTNode* node);
+    void RotateRight(RBTNode* node);
 };
-
-
-
-
-
-
-
-
-
-
 
 #endif

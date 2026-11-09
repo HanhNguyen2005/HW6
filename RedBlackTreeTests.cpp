@@ -76,17 +76,40 @@ void TestInsertThirdNode(){
 	assert(rbt->ToPrefixString() == " B30  R15  R45 ");
 	delete rbt;
 	
-	// more tests go here
-	// consider some symmetry!
+	rbt = new RedBlackTree();
+	rbt->Insert(10);
+	rbt->Insert(20);
+	rbt->Insert(30); // Right Right
+	assert(rbt->ToPrefixString() == " B20  R10  R30 ");
+	delete rbt;
+
 	
-	cout << "TESTS MISSING" << endl << endl;
+	rbt = new RedBlackTree();
+	rbt->Insert(10);
+	rbt->Insert(30);
+	rbt->Insert(20); // Right Left
+	assert(rbt->ToPrefixString() == " B20  R10  R30 ");
+	delete rbt;
 	cout << "PASSED!" << endl << endl;
 }
 
 void TestInsertFourthNode(){
 	cout << "Testing Insert Fourth Node..." << endl;
+	RedBlackTree left;
+    left.Insert(30);
+    left.Insert(15);
+    left.Insert(45);
+    left.Insert(10);
+    assert(left.ToPrefixString() == " B30  B15  R10  B45 ");
+    assert(left.Size() == 4);
 
-	cout << "TESTS MISSING" << endl << endl;
+    RedBlackTree right;
+    right.Insert(30);
+    right.Insert(15);
+    right.Insert(45);
+    right.Insert(50);
+    assert(right.ToPrefixString() == " B30  B15  B45  R50 ");
+    assert(right.Size() == 4);
 	
 	cout << "PASSED!" << endl << endl;
 }
@@ -103,7 +126,13 @@ void TestInsertFifthNode(){
 	assert(rbt->ToPrefixString() == " B30  B15  R10  R25  B45 ");
 	delete rbt;
 	
-	cout << "TESTS MISSING" << endl << endl;
+	RedBlackTree increase;
+	for (int value = 10; value <= 50; value += 10) {
+		increase.Insert(value);
+	}
+	assert(increase.ToPrefixString()
+		== " B20  B10  B40  R30  R50 ");
+	assert(increase.Size() == 5);
 	
 	cout << "PASSED!" << endl << endl;
 }
@@ -218,10 +247,14 @@ void TestContains(){
 	rbt->Insert(34);
 	
 	assert(rbt->Contains(34));
+	assert(rbt->Contains(40)); 
+	assert(rbt->Contains(12)); 
+	assert(rbt->Contains(55)); 
+	assert(!rbt->Contains(10)); 
+	assert(!rbt->Contains(30)); 
+	assert(!rbt->Contains(60)); 
+	assert(rbt->Size() == 9);
 	delete rbt;
-
-	
-	cout << "TESTS MISSING" << endl << endl;
 	cout << "PASSED!" << endl << endl;
 }
 
@@ -230,8 +263,18 @@ void TestContains(){
 
 void TestGetMinimumMaximum(){
 	cout << "Testing Get Minimum and Get Maximum..." << endl;
+	RedBlackTree tree;
+    tree.Insert(30);
+    assert(tree.GetMin() == 30);
+    assert(tree.GetMax() == 30);
 
-	cout << "TESTS MISSING" << endl << endl;
+    tree.Insert(15);
+    tree.Insert(45);
+    tree.Insert(-10);
+    tree.Insert(60);
+    assert(tree.GetMin() == -10);
+    assert(tree.GetMax() == 60);
+    assert(tree.Size() == 5);
 
 	cout << "PASSED!" << endl << endl;
 }
