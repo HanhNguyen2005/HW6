@@ -4,6 +4,14 @@
 RedBlackTree::RedBlackTree(){
 }
 
+// Reference: video lecture part 2 (remove) @ 0:30
+// remove the remaining nodes so allocated memory is freed
+RedBlackTree::~RedBlackTree() {
+    while (root != nullptr) {
+        Remove(root->value);
+    }
+}
+
 RedBlackTree::RedBlackTree(int value) {
     Insert(value);
 }
@@ -86,7 +94,8 @@ string RedBlackTree::ToPostfixString(RBTNode* n) const {
 
 // Reference: Video lecture 6_rbt_insert @ 12:05
 // Used the 6-step insertion algorithm
-void RedBlackTree::Insert(int value) {
+void RedBlackTree::Insert(int value) {   
+    // insertion time: around 0.000002 seconds
     // Step 1: if tree is empty then insert a black root and stops
     if (root == nullptr) {
         root = new RBTNode;
@@ -287,4 +296,193 @@ int RedBlackTree::GetMax() const {
         currNode = currNode->right;
     }
     return currNode->value;
+}
+
+
+// Reference: in-class pseudocode for the search, replacement and repair
+// Reference: video lecture part 2 (remove) @ 0:53
+void RedBlackTree::Remove(int value) {
+    // removal time: around 0.000006 seconds
+    RBTNode* node = root;
+    // search for the node to be deleted
+    while (node != nullptr && node->value != value) {
+        if (value < node->value) {
+            node = node->left;
+        } else {
+            node = node->right;
+        }
+    }
+    if (node == nullptr) {
+        throw invalid_argument("This value is not in the tree.");
+    }
+
+    // save the color before DoReplacement deletes the node, so not
+    // read deleted memory when following the D/R color rules
+    unsigned short int deletedColor = node->color;
+    RBTNode* replacement = DoReplacement(node);
+    if (replacement == nullptr) {
+        return; // the two-child case completed
+    }
+
+    RemoveHelper(deletedColor, replacement);
+
+    // the temporary null node is not in final tree
+    if (replacement->IsNullNode) {
+        RBTNode* parentNode = replacement->parent;
+        if (parentNode == nullptr) {
+            root = nullptr;
+        } else if (parentNode->left == replacement) {
+            parentNode->left = nullptr;
+        } else {
+            parentNode->right = nullptr;
+        }
+        delete replacement;
+    }
+}
+
+// Reference: in-class pseudocode for DoReplacement and its three child cases
+// Reference: video lecture part 2 (remove) @ 1:15, 5:46
+RBTNode* RedBlackTree::DoReplacement(RBTNode* node) {
+    if (node->left != nullptr && node->right != nullptr) {
+        // two children: go right once and then keep left to find the in-order successor
+        // Reference: video lecture part 2 (remove) @ 18:07
+        RBTNode* successor = node->right;
+        while (successor->left != nullptr) {
+            successor = successor->left;
+        }
+        int successorValue = successor->value;
+        Remove(successorValue); // includes all repairs before copying the value
+        node->value = successorValue;
+        return nullptr; 
+    }
+
+    RBTNode* replacement;
+    if (node->left == nullptr && node->right == nullptr) {
+        // zero children: create a black null node to keep the position of replacement
+        replacement = new RBTNode;
+        replacement->value = 0; 
+        replacement->color = COLOR_BLACK;
+        replacement->IsNullNode = true;
+    } else {
+        // one child: promote that child with its subtree
+        replacement = node->left != nullptr ? node->left : node->right;
+    }
+
+    // put the replacement where the deleted node was
+    replacement->parent = node->parent;
+    if (node->parent == nullptr) {
+        root = replacement;
+    } else if (node == node->parent->left) {
+        node->parent->left = replacement;
+    } else {
+        node->parent->right = replacement;
+    }
+    delete node;
+    numItems--; 
+    return replacement;
+}
+
+// Reference: in-class pseudocode for RemoveHelper and the four D/R color rules
+// Reference: video lecture part 2 (remove) @ 8:07
+void RedBlackTree::RemoveHelper(unsigned short int deletedColor, RBTNode* replacement) {
+    // Step 1: if R is the root, then mark it black and stop
+    if (replacement == root) {
+        replacement->color = COLOR_BLACK;
+        return;
+    }
+    // Step 2: if D was red, then mark R black and stop
+    if (deletedColor == COLOR_RED) {
+        replacement->color = COLOR_BLACK;
+        return;
+    }
+    // Step 3: if R is red then mark it black and stop
+    if (replacement->color == COLOR_RED) {
+        replacement->color = COLOR_BLACK;
+        return;
+    }
+    // Step 4: D and R are black so mark R double black and repair it
+    replacement->color = COLOR_DOUBLE_BLACK;
+    FixDoubleBlack(replacement);
+}
+
+// Reference: video lecture part 2 (remove) @ 9:04
+void RedBlackTree::FixDoubleBlack(RBTNode* node) {
+    // Step 1: the extra black can disappear at the root
+    if (node == root) {
+        node->color = COLOR_BLACK;
+        return;
+    }
+
+    RBTNode* parentNode = node->parent;
+    bool onLeft = (node == parentNode->left);
+    RBTNode* sibling = onLeft ? parentNode->right : parentNode->left;
+
+    if (sibling == nullptr) {
+        throw logic_error("Double-black node has no sibling.");
+    }
+
+    // Step 3: red sibling -> recolor and rotate parent and check the same node again
+    // Reference: video lecture part 2 (remove) @ 16:10
+    if (sibling->color == COLOR_RED) {
+        parentNode->color = COLOR_RED;
+        sibling->color = COLOR_BLACK;
+        if (onLeft) RotateLeft(parentNode);
+        else RotateRight(parentNode);
+        FixDoubleBlack(node);
+        return;
+    }
+
+    // Step 2: black sibling -> examine its children (nephews)
+    bool leftRed = sibling->left != nullptr && sibling->left->color == COLOR_RED;
+    bool rightRed = sibling->right != nullptr && sibling->right->color == COLOR_RED;
+
+    // Reference: video lecture part 2 (remove) @ 9:39
+    if (!leftRed && !rightRed) {
+        sibling->color = COLOR_RED;
+        node->color = COLOR_BLACK;
+        if (parentNode->color == COLOR_RED) {
+            parentNode->color = COLOR_BLACK; 
+        } else {
+            parentNode->color = COLOR_DOUBLE_BLACK;
+            FixDoubleBlack(parentNode); // repeat upward
+        }
+        return;
+    }
+
+    // Reference: video lecture part 2 (remove) @ 11:49
+    // save the parent's color because the promoted node must inherit it
+    unsigned short int parentColor = parentNode->color;
+    if (!onLeft) { // sibling is on the left
+        if (leftRed) {
+            // LL rotate right at the parent
+            RBTNode* nephew = sibling->left;
+            RotateRight(parentNode);
+            nephew->color = COLOR_BLACK;
+            sibling->color = parentColor;
+        } else {
+            // LR rotate left at the sibling then right at the parent
+            RBTNode* nephew = sibling->right;
+            RotateLeft(sibling);
+            RotateRight(parentNode);
+            nephew->color = parentColor;
+        }
+    } else { // sibling is on the right
+        if (rightRed) {
+            // RR rotate left at the parent
+            // Reference: video lecture part 2 (remove) @ 12:55
+            RBTNode* nephew = sibling->right;
+            RotateLeft(parentNode);
+            nephew->color = COLOR_BLACK;
+            sibling->color = parentColor;
+        } else {
+            // RL: rotate right at the sibling then left at the parent
+            // Reference: video lecture part 2 (remove) @ 14:25
+            RBTNode* nephew = sibling->left;
+            RotateRight(sibling);
+            RotateLeft(parentNode);
+            nephew->color = parentColor;
+        }
+    }
+    parentNode->color = COLOR_BLACK;
+    node->color = COLOR_BLACK; // rotation and recoloring discard the extra black
 }
